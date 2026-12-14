@@ -4,72 +4,67 @@ Point d'entrée pour tout agent intervenant sur ce dépôt. Objectif : naviguer 
 
 ## 1. Identité & Stack réelle
 
-- **Site déployé :** `https://elieleche.github.io/Portefolio/` (GitHub Pages via branche `gh-pages`, `base: '/Portefolio/'` dans `vite.config.ts`).
+- **Déploiement :** Vercel (`vercel.json`) et GitHub Pages (`npm run deploy` → `gh-pages`).
 - **Branche de travail :** `portefolio` / `main`.
-- **Stack active :** React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), `lucide-react`, `@emailjs/browser`.
-- **Dépendances héritées du template (inutilisées — ne pas investiguer) :** `express`, `@google/genai`, `motion`, `dotenv`, `tsx`, `autoprefixer` sont listées dans `package.json` (héritage AI Studio) mais ne sont importées nulle part. L'application est 100 % statique côté client (aucun serveur Express ni backend).
+- **Stack active :** React 19, TypeScript, Vite, Tailwind CSS v4 (`@tailwindcss/vite`), `lucide-react`, `@emailjs/browser`.
+- **Application 100 % statique côté client** (aucun serveur backend).
 
 ## 2. Arborescence utile
 
 | Chemin | Rôle |
 | --- | --- |
-| `src/App.tsx` | **Unique composant UI et source des données** (`PROJECTS`, `EXPERIENCES`, `EDUCATION`, `SKILL_CATEGORIES`, modale, EmailJS) — 1 479 lignes. |
-| `src/index.css` | Config Tailwind v4 (`@custom-variant dark`), polices `--font-sans` / `--font-mono`, `prefers-reduced-motion`. |
+| `src/App.tsx` | **Unique composant UI et source des données** (`PROFILE`, `EXPERIENCES`, `EDUCATION`, `ENGAGEMENTS`, `PROJECTS`, `SKILL_GROUPS`, `TimelineEntry`, EmailJS) — ~895 lignes. |
+| `src/index.css` | Config Tailwind v4, polices `--font-sans` (`Inter`, `Plus Jakarta Sans`) / `--font-mono` (`JetBrains Mono`), scroll smooth. |
 | `src/main.tsx` | Point d'entrée React (`createRoot`). |
-| `index.html` | Métadonnées SEO, OpenGraph, JSON-LD `Person`, Google Fonts (`Plus Jakarta Sans`, `JetBrains Mono`), classes `<body>`. |
-| `vite.config.ts` | `base: '/Portefolio/'`, plugin Tailwind, copie `src/assets` dans `dist/`, garde `DISABLE_HMR`. |
-| `public/CV-Elie-Chardin.pdf` | CV téléchargeable (ne pas renommer sans mettre à jour `src/App.tsx`). |
+| `src/assets/profile.jpg` | Photo de profil affichée dans la section `#about`. |
+| `index.html` | Métadonnées SEO, OpenGraph, JSON-LD `Person`, Google Fonts, classes `<body>`. |
+| `vite.config.ts` / `vercel.json` | Configuration Vite et routage Vercel. |
+| `public/CV-Elie-Chardin.pdf` | CV téléchargeable (ne pas renommer sans mettre à jour `PROFILE.cvFile` dans `src/App.tsx`). |
 | `public/google04d8033d7f561960.html` | Vérification Google Search Console — **ne jamais supprimer**. |
-| `.env.example` / `metadata.json` | Modèle des variables Vite EmailJS / métadonnées AI Studio. |
+| `.env.example` / `metadata.json` | Modèle des variables Vite EmailJS / métadonnées. |
 
 ## 3. Carte de `src/App.tsx` (économie de tokens)
 
 Toujours lire uniquement la plage ciblée avec `StartLine`/`EndLine` :
 
-| Section / Symbole | Lignes |
+| Section / Symbole | Lignes approx. |
 | --- | --- |
-| Imports (`React`, `@emailjs/browser`, `lucide-react`) | `1–31` |
-| Types (`ProjectCategory`, `ProjectItem`, `ExperienceItem`, `EducationItem`, `SkillCategory`) | `33–72` |
-| `PROJECTS` (9 projets ordonnés pour la grille Bento) | `74–226` |
-| `EXPERIENCES` (tech, hackathon, opérationnel) | `228–273` |
-| `EDUCATION` (Epitech, Abibac) | `275–288` |
-| `SKILL_CATEGORIES` (4 blocs × grille 2 colonnes) | `290–356` |
-| `FILTER_TABS` & `NAV_LINKS` | `358–371` |
-| `App()` — state, effets (`darkMode`, `Escape`/scroll modale), copie, EmailJS | `373–511` |
-| `<header>` sticky + drawer mobile | `519–605` |
-| Hero + carte `Repères clés` | `607–730` |
-| `#parcours` (Expériences, Formation) & `#engagements` (SGDF, AWS) | `732–901` |
-| `#projets` (onglets filtres + grille Bento) | `903–1035` |
-| `#competences` (grille 2×2 des catégories) | `1037–1093` |
-| `#contact` (coordonnées copiables + formulaire EmailJS) | `1095–1341` |
-| `<footer>` | `1344–1368` |
-| Modale détails projet (`activeProject`) | `1370–1476` |
+| Imports (`React`, `@emailjs/browser`, `lucide-react`, `profilePhoto`) | `1–13` |
+| Types (`SectionId`, `TimelineItem`, `ProjectItem`, `SkillGroup`) | `14–40` |
+| `PROFILE` | `41–51` |
+| `EXPERIENCES` (stages, hackathons, opérationnel) | `53–90` |
+| `EDUCATION` & `ENGAGEMENTS` | `92–120` |
+| `PROJECTS` (9 projets en grille 2 colonnes) | `122–205` |
+| `SKILL_GROUPS` (4 colonnes) & `NAV_ITEMS` | `207–267` |
+| `TimelineEntry` | `269–296` |
+| `App()` — state, `IntersectionObserver`, navigation, EmailJS | `298–430` |
+| Layout sidebar + header mobile + `#about` | `432–595` |
+| `#experiences` (Expériences & Hackathons, Formation, Engagements) | `597–645` |
+| `#projects` (grille 2 colonnes) | `647–704` |
+| `#skills` (grille 4 colonnes) | `706–740` |
+| `#contact` & `<footer>` | `742–895` |
 
 ## 4. Direction Artistique (DA) & Règles UI
 
-- **Palette Light :** fond `#FAFAFA`, cartes `#FFFFFF`, texte principal `#111827`, texte secondaire `#4B5563`, bordures `#E5E7EB`, accent `#2563EB` (hover `#1D4ED8`), succès `#15803D`.
-- **Palette Dark** (`.dark` togglé sur `<html>`) : fond `#0B0D11`, cartes `#13161C`, texte principal `#F3F4F6` / `#F9FAFB`, texte secondaire `#9CA3AF`, bordures `#222630`, accent `#60A5FA` / `#2563EB`, succès `#4ADE80`.
-- **Typographie :** `Plus Jakarta Sans` pour l'UI, `JetBrains Mono` (`font-mono tabular-nums`) pour périodes, métriques et listes de stack séparées par `' · '`.
+- **Palette monochrome minimaliste :** fond `#FFFFFF`, texte principal `#0A0A0A`, texte secondaire `#4B5563`, méta `#6B7280`, bordures `#E5E7EB`, accents/filets `#0A0A0A`.
+- **Typographie :** `Inter` / `Plus Jakarta Sans` (titres majuscules gras/black, tracking serré), `JetBrains Mono` (`font-mono`) pour périodes, contextes et listes de stack séparées par `' · '`.
 - **Langue & Ton :** français factuel, concis et technique. Aucun résultat, classement ou chiffre non vérifié.
-- **Style éditorial sobre :** bordures 1px (`rounded-2xl` cartes, `rounded-lg` boutons/champs), pas de gradients, pas de néon, pas de badges/pills colorés superflus.
-- **Grille Bento `#projets` (`md:grid-cols-2 lg:grid-cols-3`) :** `isWide` (`col-span-2`) s'applique uniquement quand `selectedCategory === 'Tous' && project.featured`. Veiller à ce que l'ordre de `PROJECTS` ne laisse aucun trou au milieu sur `md` ni de carte orpheline isolée sur `lg`.
+- **Style éditorial sobre :** bordure gauche `border-l-2 border-[#0A0A0A]` sur les entrées timeline et cartes projets, pas de gradients, pas de badges superflus.
 - **Accessibilité (WCAG) :**
   - `aria-hidden="true"` sur les icônes décoratives à côté d'un libellé.
-  - `aria-label` commençant par le texte visible (WCAG 2.5.3) pour désambiguïser les liens externes répétés (ex. `` `Code source — ${project.title}` ``).
-  - Focus clavier : `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]`.
-  - Cibles interactives confortables (`min-h-[40px]` / `min-h-[44px]` sur boutons/nav, `min-h-[32px]` sur liens secondaires inline).
+  - `aria-label` commençant par le texte visible (WCAG 2.5.3) pour désambiguïser les liens externes répétés.
 
 ## 5. Conventions d'édition rapide
 
-- **Ajouter un projet :** ajouter une entrée dans `PROJECTS` (`repoUrl?: string` optionnel pour afficher `Code source` sur la carte et `Voir sur GitHub` dans la modale). Si une nouvelle catégorie est nécessaire, mettre à jour `ProjectCategory`, `FILTER_TABS` et l'ordre Bento.
-- **Ajouter une expérience :** ajouter une entrée dans `EXPERIENCES` (`type: 'tech' | 'hackathon' | 'operational'`, `repoUrl?`, `repoLabel?`).
-- **Ajouter une compétence :** compléter `SKILL_CATEGORIES[i].items` en conservant de préférence un nombre pair d'items par bloc pour l'équilibre visuel en `sm:grid-cols-2`.
-- **Mettre à jour le CV :** remplacer `public/CV-Elie-Chardin.pdf` ; conserver les liens `${import.meta.env.BASE_URL}CV-Elie-Chardin.pdf` pour compatibilité avec `base: '/Portefolio/'`.
+- **Ajouter un projet :** ajouter une entrée dans `PROJECTS` (`id`, `title`, `context`, `description`, `stack`, `githubUrl`, `demoUrl?`).
+- **Ajouter une expérience :** ajouter une entrée dans `EXPERIENCES` (`period`, `title`, `location?`, `description`, `repoUrl?`, `repoLabel?`).
+- **Ajouter une compétence :** compléter `SKILL_GROUPS[i].items`.
+- **Mettre à jour le CV :** remplacer `public/CV-Elie-Chardin.pdf` ; conserver `${import.meta.env.BASE_URL}${PROFILE.cvFile}`.
 
 ## 6. Commandes, Déploiement & Pièges connus
 
-- **Installation (requis dans un nouveau worktree si `node_modules/` est absent) :** `npm ci`
-- **Dev local :** `npm run dev` (Vite sur port `3000`, `0.0.0.0`)
+- **Installation :** `npm ci`
+- **Dev local :** `npm run dev`
 - **Vérification TypeScript :** `npm run lint` (`tsc --noEmit`)
 - **Build production :** `npm run build` (`vite build` → `dist/`)
 - **Déploiement :** `npm run deploy` (`gh-pages -d dist`, déclenche `predeploy`) — **ne jamais exécuter ni push sans demande explicite de l'utilisateur**.
