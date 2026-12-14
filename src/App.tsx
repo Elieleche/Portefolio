@@ -30,7 +30,7 @@ import {
   X,
 } from 'lucide-react';
 
-type ProjectCategory = 'Tous' | 'Web Fullstack' | 'IA & Data' | 'Bas Niveau / C++';
+type ProjectCategory = 'Tous' | 'Web Fullstack' | 'IA & Sécurité' | 'Bas Niveau / C++';
 
 interface ProjectItem {
   id: string;
@@ -42,6 +42,7 @@ interface ProjectItem {
   architectureSummary: string;
   stack: string[];
   featured?: boolean;
+  repoUrl?: string;
 }
 
 interface ExperienceItem {
@@ -50,7 +51,9 @@ interface ExperienceItem {
   company: string;
   location?: string;
   description: string;
-  type: 'tech' | 'operational';
+  type: 'tech' | 'operational' | 'hackathon';
+  repoUrl?: string;
+  repoLabel?: string;
 }
 
 interface EducationItem {
@@ -88,23 +91,6 @@ const PROJECTS: ProjectItem[] = [
     stack: ['React', 'Node.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Docker'],
   },
   {
-    id: 'sensai-assistant-local',
-    title: 'SENSAI — Assistant IA Local',
-    context: 'Projet Epitech',
-    category: 'IA & Data',
-    description:
-      'Assistant IA en ligne de commande 100 % local exploitant directement l’API Ollama sans framework LLM, bâti sur une architecture Microkernel à plugins découplés.',
-    highlights: [
-      'Communication directe avec Ollama (zéro framework LLM tiers)',
-      'Noyau Microkernel extensible par chargement de plugins découplés',
-      'MetricsPlugin avec persistance haute concurrence SQLite en mode WAL',
-      'FormsPlugin avec génération et validation locale par schémas JSON',
-    ],
-    architectureSummary:
-      'Conception modulaire centrée sur la souveraineté des données et la faible latence : le cœur coordonne le cycle de vie des requêtes tandis que chaque capacité métier réside dans un plugin isolé.',
-    stack: ['Python 3.12', 'Ollama', 'SQLite', 'Architecture Microkernel'],
-  },
-  {
     id: 'faceit-tracker-cs2',
     title: 'FACEIT Tracker & Lineups CS2',
     context: 'Projet Perso',
@@ -136,6 +122,58 @@ const PROJECTS: ProjectItem[] = [
     architectureSummary:
       'Modélisation relationnelle normalisée des exercices, séances et métriques de progression permettant un suivi longitudinal clair et rapide à saisir.',
     stack: ['Fullstack Web', 'Base de données relationnelle'],
+  },
+  {
+    id: 'paris-ai-hackathon-cybersecurity',
+    title: 'Tryon Bank — Paris AI Hackathon (Cybersecurity)',
+    context: 'Hackathon · Déc. 2026 · Équipe de 3',
+    category: 'IA & Sécurité',
+    featured: true,
+    description:
+      'Projet open source réalisé en équipe de 3 lors du Paris AI Hackathon (Lytvyn AI Foundation) : banque en ligne FastAPI avec chatbot IA multi-rôles déployée sur Azure, défendue en direct et complétée par un orchestrateur Red Team automatisé.',
+    highlights: [
+      'Orchestrateur Red Team Python multi-cibles (3 req/min, recon SPA/API/CSRF, détection BFLA/IDOR et chasse aux tokens)',
+      'Moteur d’injections adaptatives TAP-lite (Tree of Attacks with Pruning) et store de payloads universels (ADR-006)',
+      'Audit statique et durcissement défensif (ADR-004) : spotlighting, anti-ASCII smuggling, confirmation 2 étapes fail-closed, honeypots',
+      'Banque FastAPI / SQLite WAL / Azure OpenAI couverte par 112 tests pytest et 16 checks SLA en continu',
+    ],
+    architectureSummary:
+      'Double architecture Attack & Defense : côté défense, serveur FastAPI + Jinja2 + SQLite WAL derrière Caddy TLS sur VM Azure avec filtrage d’outils par tâche et isolation des tokens Master Bank ; côté attaque, client Python modulaire gérant sessions, CSRF, pacing strict et recherche arborescente TAP-lite.',
+    stack: ['Python 3.12', 'FastAPI', 'Azure OpenAI', 'SQLite', 'Pytest', 'Red/Blue Team IA'],
+    repoUrl: 'https://github.com/Ouaziz-chedli/paris-ai-hackathon-cybersecurity',
+  },
+  {
+    id: 'sensai-assistant-local',
+    title: 'SENSAI — Assistant IA Local',
+    context: 'Projet Epitech',
+    category: 'IA & Sécurité',
+    description:
+      'Assistant IA en ligne de commande 100 % local exploitant directement l’API Ollama sans framework LLM, bâti sur une architecture Microkernel à plugins découplés.',
+    highlights: [
+      'Communication directe avec Ollama (zéro framework LLM tiers)',
+      'Noyau Microkernel extensible par chargement de plugins découplés',
+      'MetricsPlugin avec persistance haute concurrence SQLite en mode WAL',
+      'FormsPlugin avec génération et validation locale par schémas JSON',
+    ],
+    architectureSummary:
+      'Conception modulaire centrée sur la souveraineté des données et la faible latence : le cœur coordonne le cycle de vie des requêtes tandis que chaque capacité métier réside dans un plugin isolé.',
+    stack: ['Python 3.12', 'Ollama', 'SQLite', 'Architecture Microkernel'],
+  },
+  {
+    id: 'codname',
+    title: 'CODNAME',
+    context: 'Tournoi Epitech 2026 · Solo',
+    category: 'IA & Sécurité',
+    description:
+      'Challenge de sécurité IA axé sur le Red Teaming et l’injection de prompts sur le modèle granite3.1-moe afin d’évaluer et contourner les garde-fous de réponse.',
+    highlights: [
+      'Analyse des vecteurs d’injection de prompts directs et indirects',
+      'Évaluation des comportements limites sur granite3.1-moe',
+      'Méthodologie itérative de contournement et durcissement de contexte',
+    ],
+    architectureSummary:
+      'Approche systématique de Red Teaming LLM visant à identifier les failles d’alignement contextuel et à documenter les stratégies de mitigation.',
+    stack: ['LLM Security', 'Prompt Engineering', 'Red Teaming'],
   },
   {
     id: 'zappy',
@@ -185,22 +223,6 @@ const PROJECTS: ProjectItem[] = [
       'Noyau agnostique du moteur graphique et du jeu exécuté, garantissant l’interopérabilité binaire entre modules compilés séparément en bibliothèques partagées.',
     stack: ['C++', 'ncurses', 'SDL2', 'SFML'],
   },
-  {
-    id: 'codname',
-    title: 'CODNAME',
-    context: 'Tournoi Epitech 2026 · Solo',
-    category: 'IA & Data',
-    description:
-      'Challenge de sécurité IA axé sur le Red Teaming et l’injection de prompts sur le modèle granite3.1-moe afin d’évaluer et contourner les garde-fous de réponse.',
-    highlights: [
-      'Analyse des vecteurs d’injection de prompts directs et indirects',
-      'Évaluation des comportements limites sur granite3.1-moe',
-      'Méthodologie itérative de contournement et durcissement de contexte',
-    ],
-    architectureSummary:
-      'Approche systématique de Red Teaming LLM visant à identifier les failles d’alignement contextuel et à documenter les stratégies de mitigation.',
-    stack: ['LLM Security', 'Prompt Engineering', 'Red Teaming'],
-  },
 ];
 
 const EXPERIENCES: ExperienceItem[] = [
@@ -212,6 +234,17 @@ const EXPERIENCES: ExperienceItem[] = [
     description:
       'Développement fullstack, formation et pratique approfondie en PHP et Laravel sur des solutions web métiers.',
     type: 'tech',
+  },
+  {
+    period: 'Déc. 2026',
+    role: 'Participant · Équipe Tryon',
+    company: 'Paris AI Hackathon (Cybersecurity Edition)',
+    location: 'Paris',
+    description:
+      'Compétition Attack & Defense (25 équipes, Lytvyn AI Foundation) : conception et durcissement d’une banque en ligne FastAPI dotée d’un chatbot IA, audit sécurité défensif (ADR-004) et développement d’un moteur d’attaque Red Team adaptatif TAP-lite en Python.',
+    type: 'hackathon',
+    repoUrl: 'https://github.com/Ouaziz-chedli/paris-ai-hackathon-cybersecurity',
+    repoLabel: 'Voir le dépôt open source sur GitHub',
   },
   {
     period: 'Juil. – Déc. 2024',
@@ -280,6 +313,7 @@ const SKILL_CATEGORIES: SkillCategory[] = [
       { name: 'PHP' },
       { name: 'Laravel' },
       { name: 'Python' },
+      { name: 'FastAPI' },
       { name: 'C' },
       { name: 'C++' },
       { name: 'Rust' },
@@ -297,6 +331,7 @@ const SKILL_CATEGORIES: SkillCategory[] = [
       { name: 'SQLite' },
       { name: 'Redis' },
       { name: 'AWS' },
+      { name: 'Azure' },
       { name: 'Docker' },
       { name: 'Git' },
       { name: 'CI/CD (GitHub Actions)' },
@@ -323,7 +358,7 @@ const SKILL_CATEGORIES: SkillCategory[] = [
 const FILTER_TABS: ProjectCategory[] = [
   'Tous',
   'Web Fullstack',
-  'IA & Data',
+  'IA & Sécurité',
   'Bas Niveau / C++',
 ];
 
@@ -719,7 +754,7 @@ export default function App() {
                     Expériences Professionnelles
                   </h3>
                   <p className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">
-                    Tech &amp; Opérationnel
+                    Tech, Hackathons &amp; Opérationnel
                   </p>
                 </div>
                 <Briefcase className="h-5 w-5 text-[#2563EB] dark:text-[#60A5FA]" />
@@ -733,7 +768,11 @@ export default function App() {
                         {exp.period}
                       </span>
                       <span className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">
-                        {exp.type === 'tech' ? 'Développement logiciel' : 'Opérationnel & logistique'}
+                        {exp.type === 'tech'
+                          ? 'Développement logiciel'
+                          : exp.type === 'hackathon'
+                            ? 'Hackathon IA & Cybersécurité'
+                            : 'Opérationnel & logistique'}
                         {exp.location ? ` · ${exp.location}` : ''}
                       </span>
                     </div>
@@ -745,6 +784,20 @@ export default function App() {
                     <p className="mt-2 text-sm leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
                       {exp.description}
                     </p>
+
+                    {exp.repoUrl && (
+                      <a
+                        href={exp.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${exp.repoLabel ?? 'Voir le dépôt GitHub'} — ${exp.company}`}
+                        className="mt-3 inline-flex min-h-[32px] items-center gap-1.5 text-xs font-medium text-[#2563EB] transition-colors duration-200 hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:text-[#60A5FA] dark:hover:text-[#93C5FD]"
+                      >
+                        <Github className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{exp.repoLabel ?? 'Voir le dépôt GitHub'}</span>
+                        <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
                 ))}
               </div>
@@ -858,7 +911,7 @@ export default function App() {
                 Projets sélectionnés
               </h2>
               <p className="mt-1.5 text-sm text-[#4B5563] sm:text-base dark:text-[#9CA3AF]">
-                Applications web fullstack, outillage IA local et ingénierie bas niveau C/C++.
+                Applications web fullstack, IA &amp; cybersécurité, et ingénierie bas niveau C/C++.
               </p>
             </div>
 
@@ -950,14 +1003,30 @@ export default function App() {
                       {project.stack.join(' · ')}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setActiveProject(project)}
-                      className="inline-flex min-h-[40px] w-fit items-center gap-1.5 text-sm font-medium text-[#2563EB] transition-colors duration-200 hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:text-[#60A5FA] dark:hover:text-[#93C5FD]"
-                    >
-                      <span>Voir les détails</span>
-                      <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </button>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setActiveProject(project)}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#2563EB] transition-colors duration-200 hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:text-[#60A5FA] dark:hover:text-[#93C5FD]"
+                      >
+                        <span>Voir les détails</span>
+                        <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </button>
+
+                      {project.repoUrl && (
+                        <a
+                          href={project.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Code source — ${project.title}`}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium text-[#4B5563] transition-colors duration-200 hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]"
+                        >
+                          <Github className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Code source</span>
+                          <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </article>
               );
@@ -1377,11 +1446,27 @@ export default function App() {
               </div>
             </div>
 
-            <div className="mt-8 flex items-center justify-end gap-3 border-t border-[#E5E7EB] pt-4 dark:border-[#222630]">
+            <div className="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-[#E5E7EB] pt-4 dark:border-[#222630]">
+              {activeProject.repoUrl && (
+                <a
+                  href={activeProject.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Voir sur GitHub — ${activeProject.title}`}
+                  className="mr-auto inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] px-4 py-2 text-sm font-medium text-[#111827] transition-all duration-200 hover:border-[#D1D5DB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:border-[#222630] dark:bg-[#0B0D11] dark:text-[#F3F4F6] dark:hover:border-[#374151]"
+                >
+                  <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Voir sur GitHub</span>
+                  <ExternalLink
+                    className="h-3.5 w-3.5 shrink-0 text-[#4B5563] dark:text-[#9CA3AF]"
+                    aria-hidden="true"
+                  />
+                </a>
+              )}
               <button
                 type="button"
                 onClick={() => setActiveProject(null)}
-                className="inline-flex min-h-[40px] items-center rounded-lg bg-[#111827] px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#1F2937] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8]"
+                className="inline-flex min-h-[40px] items-center rounded-lg bg-[#111827] px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#1F2937] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8]"
               >
                 Fermer
               </button>
